@@ -27,13 +27,13 @@ import java.util.Random;
 public class Game2048Screen extends Screen {
     private final Game2048 minigame;
     private final Screen parent;
-    private int size;
-    private int[][] grid;
+    private static int size;
+    private static int[][] grid;
     private int[][] animFromGrid;
     private int[][] animFromColor;
-    private long score = 0;
-    private boolean gameOver = false;
-    private boolean won = false;
+    private static long score = 0;
+    private static boolean gameOver = false;
+    private static boolean won = false;
     private static final int GAP = 6;
     private static final int BOARD_RADIUS = 6;
     private static final long ANIM_DURATION = 120;
@@ -90,19 +90,16 @@ public class Game2048Screen extends Screen {
     @Override
     protected void init() {
         Game2048VisibleConfig cfg = MinigameRegistry.getConfig(Game2048VisibleConfig.class);
-        size = cfg.gridSize;
-        grid = new int[size][size];
-        animFromGrid = new int[size][size];
-        animFromColor = new int[size][size];
-        score = 0;
-        gameOver = false;
-        won = false;
-        animations.clear();
-        colorAnimActive = false;
-        animStartTime = -ANIM_DURATION;
-        spawnTile();
-        spawnTile();
-        rebuildButtons();
+        if (grid == null || size != cfg.gridSize) {
+            game2048Init();
+        } else {
+            animFromGrid = new int[size][size];
+            animFromColor = new int[size][size];
+            animations.clear();
+            colorAnimActive = false;
+            animStartTime = -ANIM_DURATION;
+            rebuildButtons();
+        }
     }
 
     private void rebuildButtons() {
