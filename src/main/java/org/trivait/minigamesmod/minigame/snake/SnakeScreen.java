@@ -40,14 +40,14 @@ public class SnakeScreen extends Screen {
     private int gameX;
     private int gameY;
 
-    private List<int[]> snake;
-    private int[] food;
-    private int[] direction;
-    private final Deque<int[]> pendingDirections = new ArrayDeque<>();
-    private int score;
-    private boolean gameOver;
-    private boolean gamePaused;
-    private int updateCounter;
+    private static List<int[]> snake;
+    private static int[] food;
+    private static int[] direction;
+    private static final Deque<int[]> pendingDirections = new ArrayDeque<>();
+    private static int score;
+    private static boolean gameOver;
+    private static boolean gamePaused;
+    private static int updateCounter;
     private static final int UPDATE_INTERVAL = 6;
     private Random random;
 
@@ -73,14 +73,18 @@ public class SnakeScreen extends Screen {
             Identifier.withDefaultNamespace("textures/item/beetroot_soup.png")
     };
 
-    private Identifier currentFoodTexture = Identifier.withDefaultNamespace("textures/item/apple.png");
+    private static Identifier currentFoodTexture = Identifier.withDefaultNamespace("textures/item/apple.png");
 
     public SnakeScreen(Snake minigame, Screen parent) {
         super(Component.literal("Snake"));
         this.minigame = minigame;
         this.parent = parent;
         this.random = new Random();
-        initGame();
+        if (snake == null) {
+            initGame();
+        } else if (!gameOver) {
+            gamePaused = true;
+        }
     }
 
     private void initGame() {
