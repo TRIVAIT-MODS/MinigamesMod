@@ -1,0 +1,1 @@
+Original texture of cursor by https://modrinth.com/user/fishstiz is licensed under MIT. Full license: https://github.com/fishstiz/cursors_extended/blob/mc/26.3/LICENSE
