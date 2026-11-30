@@ -67,12 +67,12 @@ public class BubbleShooterScreen extends Screen {
 
     private final List<Effect> effects = new ArrayList<>();
 
-    private int[][] board;
-    private int score;
-    private int shots;
+    private static int[][] board;
+    private static int score;
+    private static int shots;
 
-    private int currentColor;
-    private int nextColor;
+    private static int currentColor;
+    private static int nextColor;
 
     private float angle;
     private float projectileX;
@@ -80,15 +80,15 @@ public class BubbleShooterScreen extends Screen {
     private float projectileVX;
     private float projectileVY;
 
-    private float boardOffset;
-    private float boardOffsetTarget;
+    private static float boardOffset;
+    private static float boardOffsetTarget;
 
     private float readyAnimation = 1.0f;
     private float nextAnimation = 1.0f;
 
     private boolean projectileActive;
-    private boolean gameOver;
-    private boolean defeatSoundPlayed;
+    private static boolean gameOver;
+    private static boolean defeatSoundPlayed;
 
     private long lastFrameNs = -1L;
 
@@ -116,7 +116,16 @@ public class BubbleShooterScreen extends Screen {
         addDrawableChild(returnButton);
         addDrawableChild(new ConfigButton(60, 10, minigame));
 
-        resetGame();
+        if (board == null) {
+            resetGame();
+        } else {
+            effects.clear();
+            boardOffset = boardOffsetTarget;
+            readyAnimation = 1f;
+            nextAnimation = 1f;
+            lastFrameNs = -1L;
+            spawnProjectile();
+        }
     }
 
     @Override
