@@ -38,7 +38,7 @@ public final class SolitaireScreen extends Screen {
 
     private final Screen parent;
     private final Solitaire minigame;
-    private SolitaireGame game;
+    private static SolitaireGame game;
     private int boardLeft;
     private int boardTop;
 
@@ -49,7 +49,7 @@ public final class SolitaireScreen extends Screen {
     private boolean dragging;
     private int dragX;
     private int dragY;
-    private boolean wonTriggered;
+    private static boolean wonTriggered;
 
     private long lastClickTime = 0;
     private int lastClickColumn = -2;
