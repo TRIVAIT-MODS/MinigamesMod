@@ -1,8 +1,7 @@
 package org.trivait.minigamesmod.minigame.minesweeper.screen.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.MinigamesMod;
 
@@ -10,10 +9,10 @@ public class DigitDisplayWidget {
 
     private static final Identifier TEX_DIGITS = Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/minesweeper/digits.png");
 
-    private static final int DIGIT_W  = 14;
-    private static final int DIGIT_H  = 23;
-    private static final int SHEET_W  = 140;
-    private static final int GAP      = 1;
+    private static final int DIGIT_W = 14;
+    private static final int DIGIT_H = 23;
+    private static final int SHEET_W = 140;
+    private static final int GAP     = 1;
 
     private final int digits;
     private int x, y;
@@ -50,7 +49,7 @@ public class DigitDisplayWidget {
         for (int i = 0; i < digits; i++) {
             int dx = x + i * (DIGIT_W + GAP);
             int u  = out[i] * DIGIT_W;
-            context.blit(RenderPipelines.GUI_TEXTURED, TEX_DIGITS, dx, y, u, 0, DIGIT_W, DIGIT_H, SHEET_W, DIGIT_H);
+            context.blit(GuiPipeline.TEXTURED, TEX_DIGITS, dx, y, u, 0, DIGIT_W, DIGIT_H, SHEET_W, DIGIT_H);
         }
     }
 }

@@ -3,11 +3,10 @@ package org.trivait.minigamesmod.gui.widget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.api.MinigameDefinition;
@@ -32,14 +31,13 @@ public class MinigameCardWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         int cx = getX() + getWidth() / 2;
         int cy = getY() + getHeight() / 2;
 
-        float mx = (mouseX - cx) / scale + cx;
-        float my = (mouseY - cy) / scale + cy;
-        boolean hovered = mx >= getX() && mx < getX() + getWidth()
-                       && my >= getY() && my < getY() + getHeight();
+        float mx = (context.mouseX() - cx) / scale + cx;
+        float my = (context.mouseY() - cy) / scale + cy;
+        boolean hovered = mx >= getX() && mx < getX() + getWidth() && my >= getY() && my < getY() + getHeight();
 
         context.pose().pushMatrix();
         context.pose().translate(cx, cy);
@@ -59,9 +57,9 @@ public class MinigameCardWidget extends AbstractWidget {
 
         int borderColor = hovered ? 0xFFFFFFFF : 0xFFCECECE;
 
-        context.fill(x, y,x + w, y + BORDER, borderColor);
+        context.fill(x, y, x + w, y + BORDER, borderColor);
         context.fill(x, y + h - BORDER, x + w, y + h, borderColor);
-        context.fill(x, y,x + BORDER, y + h, borderColor);
+        context.fill(x, y, x + BORDER, y + h, borderColor);
         context.fill(x + w - BORDER, y, x + w, y + h, borderColor);
 
         Identifier icon = minigame.getIcon();
@@ -73,18 +71,16 @@ public class MinigameCardWidget extends AbstractWidget {
         context.fill(imgX, imgY, imgX + imgW, imgY + imgArea, 0xFF666666);
 
         if (icon != null) {
-            context.blit(RenderPipelines.GUI_TEXTURED, icon, imgX, imgY, 0, 0, imgW, imgArea, imgW, imgArea);
+            context.blit(GuiPipeline.TEXTURED, icon, imgX, imgY, 0, 0, imgW, imgArea, imgW, imgArea);
         } else {
             Font tr = Minecraft.getInstance().font;
-            context.centeredText(tr,
-                    Component.literal("?").withStyle(s -> s.withBold(true)),
-                    x + w / 2, imgY + imgArea / 2, 0xFFFFFFFF);
+            context.centeredText(tr, Component.literal("?").withStyle(s -> s.withBold(true)), x + w / 2, imgY + imgArea / 2, 0xFFFFFFFF);
         }
 
         Font tr = Minecraft.getInstance().font;
         int labelY = y + h - LABEL_HEIGHT - BORDER + 2;
         context.fill(x + BORDER, labelY - 2, x + w - BORDER, y + h - BORDER, 0xCC333333);
-        context.centeredText(tr, Component.literal(minigame.getDisplayName().getString()).withStyle(style -> style.withBold(true)), x + w / 2, labelY+1, 0xFFFFFFFF);
+        context.centeredText(tr, Component.literal(minigame.getDisplayName().getString()).withStyle(style -> style.withBold(true)), x + w / 2, labelY + 1, 0xFFFFFFFF);
     }
 
     @Override

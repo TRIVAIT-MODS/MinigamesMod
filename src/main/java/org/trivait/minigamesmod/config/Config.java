@@ -8,8 +8,6 @@ import org.trivait.minigamesmod.config.util.PauseMenuButtonPosition;
 @me.shedaniel.autoconfig.annotation.Config(name = "minigames")
 public class Config implements ConfigData {
 
-    public boolean leaderboard = false;
-
     public boolean staticIconButton = false;
 
     public boolean mainMenuButton = true;
@@ -21,4 +19,6 @@ public class Config implements ConfigData {
 
     @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
     public PauseMenuButtonPosition pauseMenuButtonPosition = PauseMenuButtonPosition.ICON_BUTTON;
+
+    public boolean leaderboard = false;
 }

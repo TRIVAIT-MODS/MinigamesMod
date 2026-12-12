@@ -1,6 +1,6 @@
 package org.trivait.minigamesmod.minigame.dino;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -18,7 +18,7 @@ public class Cactus extends GameObject {
 
     @Override
     public void render(GuiGraphicsExtractor ctx, float delta) {
-        ctx.blit(RenderPipelines.GUI_TEXTURED, texture, (int) x, y-height, 0, 0, width, height, width, height);
+        ctx.blit(GuiPipeline.TEXTURED, texture, (int) x, y-height, 0, 0, width, height, width, height);
     }
 
 }

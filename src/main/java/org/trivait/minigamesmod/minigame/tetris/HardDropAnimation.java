@@ -1,7 +1,7 @@
 package org.trivait.minigamesmod.minigame.tetris;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.MinigamesMod;
 import org.trivait.minigamesmod.minigame.tetris.mino.Block;
@@ -16,6 +16,6 @@ public class HardDropAnimation extends Animation{
     @Override
     public void draw(GuiGraphicsExtractor context) {
         Color color = new Color(1, 1, 1, (1 - frame * ((float) 1 / frames)) / 4);
-        context.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "animation/hard_drop/0.png"), x + TetrisScreen.leftX - width / 2, y + TetrisScreen.topY + Block.SIZE, 0, 0, width, height, width, height, color.getRGB());
+        context.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "animation/hard_drop/0.png"), x + TetrisScreen.leftX - width / 2, y + TetrisScreen.topY + Block.SIZE, 0, 0, width, height, width, height, color.getRGB());
     }
 }

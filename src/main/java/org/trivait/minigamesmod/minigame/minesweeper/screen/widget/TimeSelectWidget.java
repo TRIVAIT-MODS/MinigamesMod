@@ -2,11 +2,11 @@ package org.trivait.minigamesmod.minigame.minesweeper.screen.widget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -27,7 +27,7 @@ public class TimeSelectWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor ctx) {
         Matrix3x2fStack matrixStack = ctx.pose();
 
         if (this.isHovered()) {
@@ -46,12 +46,12 @@ public class TimeSelectWidget extends AbstractWidget {
         matrixStack.scale(scale, scale);
         matrixStack.translate(-cx, -cy);
 
-        ctx.fill(getX(), getY(), getX()+width, getY()+2, -2);
-        ctx.fill(getX(), getY()+height, getX()+width, getY()+height-2, -1);
-        ctx.fill(getX(), getY(), getX()+2, getY()+height-2, -2);
-        ctx.fill(getX()+width, getY(), getX()+width-2, getY()+height-2, -1);
+        ctx.fill(getX(), getY(), getX() + width, getY() + 2, -2);
+        ctx.fill(getX(), getY() + height, getX() + width, getY() + height - 2, -1);
+        ctx.fill(getX(), getY(), getX() + 2, getY() + height - 2, -2);
+        ctx.fill(getX() + width, getY(), getX() + width - 2, getY() + height - 2, -1);
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/minesweeper/time.png"), getX() + 1, getY() + 1, 0, 0, width - 2, height - 2, width - 2, height - 2);
+        ctx.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/minesweeper/time.png"), getX() + 1, getY() + 1, 0, 0, width - 2, height - 2, width - 2, height - 2);
 
         Minecraft mc = Minecraft.getInstance();
         MutableComponent label = Component.translatable("minigame.minesweeper.leaderboard.mode.time").withStyle(s -> s.withBold(true));
@@ -70,12 +70,10 @@ public class TimeSelectWidget extends AbstractWidget {
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         Minecraft.getInstance().gui.setScreen(new TimeLeaderboardScreen(this.parent));
-
         return super.mouseClicked(click, doubled);
     }
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput builder) {
-
     }
 }

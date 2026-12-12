@@ -4,21 +4,16 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.sounds.SoundEvents;
 import org.joml.Matrix3x2fStack;
 import org.joml.Vector4d;
 import org.trivait.minigamesmod.MinigamesMod;
@@ -53,9 +48,9 @@ public class GoogleDinoScreen extends Screen {
     private boolean gameRunning = true;
 
     private Dino dino;
-    private GoogleDino minigame;
-    private Screen parent;
-    private List<GameObject> objects = new ArrayList<>();
+    private final GoogleDino minigame;
+    private final Screen parent;
+    private final List<GameObject> objects = new ArrayList<>();
     private final Random random = new Random();
     private int obstacleSpawnTicks = 0;
     private int obstacleSpawnDelay = 22;
@@ -122,9 +117,9 @@ public class GoogleDinoScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
-        this.lastNarratable = null;
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        float delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
+        super.extractRenderState(context);
         setFocused(null);
         Font tr = Minecraft.getInstance().font;
         Matrix3x2fStack matrices = context.pose();
@@ -133,10 +128,8 @@ public class GoogleDinoScreen extends Screen {
         int guiY = (height - GUI_HEIGHT) / 2;
 
         if (gameRunning) {
-            if (objects != null) {
-                for (GameObject gameObject : objects) {
-                    gameObject.x -= speed * delta;
-                }
+            for (GameObject gameObject : objects) {
+                gameObject.x -= speed * delta;
             }
 
             dino.update(delta);
@@ -153,7 +146,7 @@ public class GoogleDinoScreen extends Screen {
             road2X = road1X + ROAD_WIDTH;
         }
 
-        context.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+        context.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
         context.fill(guiX + 8, guiY + 8, guiX + 8 + GAME_WIDTH, guiY + 8 + GAME_HEIGHT, -1);
 
         renderObjects(context, delta, guiX + 8, guiY + 8);
@@ -216,11 +209,9 @@ public class GoogleDinoScreen extends Screen {
             spawnCloud(gameX, gameY);
         }
 
-        if (objects != null) {
-            objects.removeIf(object -> object.x + object.width < gameX);
-            for (GameObject gameObject : objects) {
-                gameObject.tick();
-            }
+        objects.removeIf(object -> object.x + object.width < gameX);
+        for (GameObject gameObject : objects) {
+            gameObject.tick();
         }
 
         speed = 20 + Math.min(score * 0.0025f, 18f);
@@ -230,10 +221,8 @@ public class GoogleDinoScreen extends Screen {
         ctx.enableScissor(gameX, gameY, gameX + GAME_WIDTH, gameY + GAME_HEIGHT);
         renderRoad(ctx, gameX, gameY);
 
-        if (objects != null) {
-            for (GameObject gameObject : objects) {
-                gameObject.render(ctx, delta);
-            }
+        for (GameObject gameObject : objects) {
+            gameObject.render(ctx, delta);
         }
 
         dino.render(ctx, delta, gameX + 10);
@@ -245,9 +234,9 @@ public class GoogleDinoScreen extends Screen {
         int y = gameY + GAME_HEIGHT - 4 - ROAD_HEIGHT;
         int x = (int) (gameX + road1X);
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, ROAD_TEXTURE, x, y, 0, 0, ROAD_WIDTH, ROAD_HEIGHT, ROAD_WIDTH, ROAD_HEIGHT);
+        ctx.blit(GuiPipeline.TEXTURED, ROAD_TEXTURE, x, y, 0, 0, ROAD_WIDTH, ROAD_HEIGHT, ROAD_WIDTH, ROAD_HEIGHT);
         x = (int) (gameX + road2X);
-        ctx.blit(RenderPipelines.GUI_TEXTURED, ROAD_TEXTURE, x, y, 0, 0, ROAD_WIDTH, ROAD_HEIGHT, ROAD_WIDTH, ROAD_HEIGHT);
+        ctx.blit(GuiPipeline.TEXTURED, ROAD_TEXTURE, x, y, 0, 0, ROAD_WIDTH, ROAD_HEIGHT, ROAD_WIDTH, ROAD_HEIGHT);
     }
 
     private void spawnObstacle(int gameX, int gameY) {

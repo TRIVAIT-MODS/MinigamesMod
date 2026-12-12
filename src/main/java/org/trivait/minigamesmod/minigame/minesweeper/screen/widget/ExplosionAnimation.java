@@ -1,8 +1,7 @@
 package org.trivait.minigamesmod.minigame.minesweeper.screen.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.MinigamesMod;
 
@@ -38,6 +37,6 @@ public class ExplosionAnimation {
     public void render(GuiGraphicsExtractor context) {
         if (done) return;
         int f = Math.min((int) (elapsed / TICKS_PER_FRAME), FRAMES - 1);
-        context.blit(RenderPipelines.GUI_TEXTURED, TEXTURES[f], x, y, 0, 0, w, h, w, h);
+        context.blit(GuiPipeline.TEXTURED, TEXTURES[f], x, y, 0, 0, w, h, w, h);
     }
 }

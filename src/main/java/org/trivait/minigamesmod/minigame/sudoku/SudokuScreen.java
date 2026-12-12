@@ -168,8 +168,11 @@ public class SudokuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
+        super.extractRenderState(context);
         int boardSize = 9 * 16;
         int startX = (this.width - boardSize) / 2;
         int startY = (this.height - boardSize - 24) / 2 + 4;
@@ -181,7 +184,7 @@ public class SudokuScreen extends Screen {
         } else {
             Component mistakesText = Component.translatable("minigame.sudoku.mistakes", savedMistakes);
             int mistakesWidth = this.font.width(mistakesText);
-            int mistakesColor = (savedMistakes > 0) ? 0xFFFF0000 : 0xFF555555;
+            int mistakesColor = (savedMistakes > 0) ? 0xFFFF0000 : 0xFFFFFFFF;
             context.text(this.font, mistakesText, (this.width - mistakesWidth) / 2, startY - 14, mistakesColor, false);
         }
 

@@ -2,15 +2,15 @@ package org.trivait.minigamesmod.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.trivait.minigamesmod.api.MinigameDefinition;
 import org.trivait.minigamesmod.config.MinigameLayoutConfig;
 import org.trivait.minigamesmod.gui.widget.ArrowButtonWidget;
@@ -145,7 +145,6 @@ public class MinigameArrangeScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         double mouseX = click.x();
         double mouseY = click.y();
-        int button = click.button();
 
         if (isClosing) {
             return true;
@@ -503,7 +502,10 @@ public class MinigameArrangeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
         long now = System.currentTimeMillis();
         float dt = Math.min(0.05f, (now - lastFrameTime) / 1000f);
         lastFrameTime = now;
@@ -563,7 +565,7 @@ public class MinigameArrangeScreen extends Screen {
 
         handleEdgeScrolling();
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         context.centeredText(this.font, this.title, this.width / 2, 14, -1);
 
@@ -573,25 +575,25 @@ public class MinigameArrangeScreen extends Screen {
             renderBottomRow(context, mouseX, mouseY);
         }
 
-        renderDraggingCard(context, mouseX, mouseY);
+        renderDraggingCard(context);
 
         if (leftTopArrow != null) {
-            leftTopArrow.extractRenderState(context, mouseX, mouseY, delta);
+            leftTopArrow.extractRenderState(context);
         }
         if (rightTopArrow != null) {
-            rightTopArrow.extractRenderState(context, mouseX, mouseY, delta);
+            rightTopArrow.extractRenderState(context);
         }
         if (currentBottomY < this.height) {
             if (leftBottomArrow != null) {
-                leftBottomArrow.extractRenderState(context, mouseX, mouseY, delta);
+                leftBottomArrow.extractRenderState(context);
             }
             if (rightBottomArrow != null) {
-                rightBottomArrow.extractRenderState(context, mouseX, mouseY, delta);
+                rightBottomArrow.extractRenderState(context);
             }
         }
 
         if (backBtn != null) {
-            backBtn.extractRenderState(context, mouseX, mouseY, delta);
+            backBtn.extractRenderState(context);
         }
     }
 
@@ -676,7 +678,7 @@ public class MinigameArrangeScreen extends Screen {
         }
     }
 
-    private void renderDraggingCard(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+    private void renderDraggingCard(GuiGraphicsExtractor context) {
         if (!isDragging || draggedMinigame == null) {
             return;
         }
@@ -719,7 +721,7 @@ public class MinigameArrangeScreen extends Screen {
 
         Identifier icon = mg.getIcon();
         if (icon != null) {
-            context.blit(RenderPipelines.GUI_TEXTURED, icon, imgX, imgY, 0, 0, imgW, imgArea, imgW, imgArea);
+            context.blit(GuiPipeline.TEXTURED, icon, imgX, imgY, 0, 0, imgW, imgArea, imgW, imgArea);
         } else {
             context.centeredText(this.font, Component.literal("?").withStyle(s -> s.withBold(true)), x + w / 2, imgY + imgArea / 2, 0xFFFFFFFF);
         }
@@ -737,15 +739,15 @@ public class MinigameArrangeScreen extends Screen {
             } else {
                 badgeTexture = badgeHovered ? BADGE_MINUS_HOVER : BADGE_MINUS;
             }
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, badgeTexture, badgeX, badgeY, BADGE_SIZE, BADGE_SIZE);
+            context.blitSprite(GuiPipeline.TEXTURED, badgeTexture, badgeX, badgeY, BADGE_SIZE, BADGE_SIZE);
         }
 
         context.pose().popMatrix();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
 
         context.horizontalLine(0, this.width, currentTopY - 4, -1);
         context.horizontalLine(0, this.width, currentTopY + CARD_HEIGHT + 4, -1);

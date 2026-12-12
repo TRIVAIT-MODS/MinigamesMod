@@ -2,15 +2,14 @@ package org.trivait.minigamesmod.minigame.snake;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.shedaniel.autoconfig.AutoConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -49,7 +48,7 @@ public class SnakeScreen extends Screen {
     private static boolean gamePaused;
     private static int updateCounter;
     private static final int UPDATE_INTERVAL = 6;
-    private Random random;
+    private final Random random;
 
     private static final Identifier[] FOODS = {
             Identifier.withDefaultNamespace("textures/item/apple.png"),
@@ -213,17 +212,17 @@ public class SnakeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
         Matrix3x2fStack matrices = context.pose();
 
         gameX = (this.width - GAME_WIDTH) / 2;
         gameY = (this.height - GAME_HEIGHT) / 2;
 
-        context.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/snake/gui.png"), gameX - 8, gameY - 8, 0, 0, GAME_WIDTH + 16, GAME_HEIGHT + 16, GAME_WIDTH + 16, GAME_HEIGHT + 16);
+        context.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/snake/gui.png"), gameX - 8, gameY - 8, 0, 0, GAME_WIDTH + 16, GAME_HEIGHT + 16, GAME_WIDTH + 16, GAME_HEIGHT + 16);
 
-        context.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/snake/snake_cell.png"), gameX, gameY, 0, 0, GAME_WIDTH, GAME_HEIGHT, 16, 16);
+        context.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/snake/snake_cell.png"), gameX, gameY, 0, 0, GAME_WIDTH, GAME_HEIGHT, 16, 16);
 
         for (int i = 0; i < snake.size(); i++) {
             renderSnakeSegment(context, matrices, gameX, gameY, i);
@@ -232,7 +231,7 @@ public class SnakeScreen extends Screen {
         int foodX = gameX + food[0] * CELL_SIZE;
         int foodY = gameY + food[1] * CELL_SIZE;
 
-        context.blit(RenderPipelines.GUI_TEXTURED, currentFoodTexture, foodX, foodY, 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        context.blit(GuiPipeline.TEXTURED, currentFoodTexture, foodX, foodY, 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE);
 
         int textY = gameY - 20;
         int textX = gameX;
@@ -303,7 +302,7 @@ public class SnakeScreen extends Screen {
         matrices.translate((float) (x + CELL_SIZE / 2.0), (float) (y + CELL_SIZE / 2.0));
         matrices.rotate((float) Math.toRadians(rotation));
         matrices.translate((float) (-CELL_SIZE / 2.0), (float) (-CELL_SIZE / 2.0));
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE);
+        context.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0, 0, CELL_SIZE, CELL_SIZE, CELL_SIZE, CELL_SIZE);
         matrices.popMatrix();
     }
 

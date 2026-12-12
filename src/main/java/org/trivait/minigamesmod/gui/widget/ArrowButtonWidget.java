@@ -1,11 +1,10 @@
 package org.trivait.minigamesmod.gui.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -28,12 +27,12 @@ public class ArrowButtonWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         Identifier sprite = switch (direction) {
             case LEFT  -> isHovered() ? SPRITE_LEFT_HIGHLIGHTED  : SPRITE_LEFT;
             case RIGHT -> isHovered() ? SPRITE_RIGHT_HIGHLIGHTED : SPRITE_RIGHT;
         };
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), getWidth(), getHeight());
+        context.blitSprite(GuiPipeline.TEXTURED, sprite, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override

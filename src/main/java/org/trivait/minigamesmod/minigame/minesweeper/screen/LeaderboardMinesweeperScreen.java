@@ -48,7 +48,10 @@ public class LeaderboardMinesweeperScreen extends MinesweeperScreen {
     protected GameBoard.SoundCallback makeSoundCallback() {
         GameBoard.SoundCallback base = super.makeSoundCallback();
         return new GameBoard.SoundCallback() {
-            @Override public void onReveal() { base.onReveal(); }
+            @Override
+            public void onReveal() {
+                base.onReveal();
+            }
 
             @Override
             public void onExplode(int cellX, int cellY) {
@@ -100,8 +103,8 @@ public class LeaderboardMinesweeperScreen extends MinesweeperScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(ctx, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        super.extractRenderState(ctx);
         drawTopCounter(ctx);
     }
 

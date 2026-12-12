@@ -1,7 +1,6 @@
 package org.trivait.minigamesmod.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -9,7 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.trivait.minigamesmod.MinigamesMod;
 import org.trivait.minigamesmod.api.MinigameDefinition;
 import org.trivait.minigamesmod.config.MinigameLayoutConfig;
@@ -196,7 +195,10 @@ public class MinigameListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
         if (Math.abs(animOffset) > 0.5f) {
             animOffset *= 1f - ANIM_SPEED;
         } else {
@@ -204,7 +206,7 @@ public class MinigameListScreen extends Screen {
         }
 
         updateCardScales(animOffset);
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         context.centeredText(this.font, this.title, this.width / 2, 14, -1);
 
@@ -250,8 +252,8 @@ public class MinigameListScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
 
         int cardY = this.height / 2 - CARD_HEIGHT / 2 - 10;
 

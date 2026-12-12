@@ -3,12 +3,12 @@ package org.trivait.minigamesmod.minigame.bubbleshooter;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -28,8 +28,6 @@ public class BubbleShooterScreen extends Screen {
 
     private static final Identifier GUI_TEXTURE = Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/bubble_shooter/gui.png");
     private static final Identifier BUBBLE_TEXTURE = Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/bubble_shooter/bubble.png");
-
-    //ohh this shitty fields...
 
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 250;
@@ -143,19 +141,23 @@ public class BubbleShooterScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
+
+        super.extractRenderState(context);
 
         int guiX = (width - GUI_WIDTH) / 2;
         int guiY = (height - GUI_HEIGHT) / 2;
         int gameX = guiX + 8;
         int gameY = guiY + 8;
 
-        context.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
+        context.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, GUI_HEIGHT, GUI_WIDTH, GUI_HEIGHT);
 
         drawScore(context);
 
-        context.enableScissor(gameX, gameY, gameX+GAME_WIDTH, gameY+GAME_HEIGHT);
+        context.enableScissor(gameX, gameY, gameX + GAME_WIDTH, gameY + GAME_HEIGHT);
 
         MinigameRegistry.getConfig(BubbleShooterVisibleConfig.class).background.background.render(gameX, gameY, GAME_WIDTH, GAME_HEIGHT, context, delta, mouseX, mouseY);
 
@@ -307,7 +309,7 @@ public class BubbleShooterScreen extends Screen {
                 projectileX = left;
                 projectileY = ny;
                 projectileVX = Math.abs(projectileVX);
-                PlayingSoundManager.playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 1.5f, vol()/1.5f);
+                PlayingSoundManager.playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 1.5f, vol() / 1.5f);
                 continue;
             }
 
@@ -315,7 +317,7 @@ public class BubbleShooterScreen extends Screen {
                 projectileX = right;
                 projectileY = ny;
                 projectileVX = -Math.abs(projectileVX);
-                PlayingSoundManager.playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 1.5f, vol()/1.5f);
+                PlayingSoundManager.playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 1.5f, vol() / 1.5f);
                 continue;
             }
 
@@ -372,10 +374,7 @@ public class BubbleShooterScreen extends Screen {
                 float fx = cx - x;
                 float fy = cy - y;
 
-                float projection = Math.max(
-                        0,
-                        (fx * projectileVX + fy * projectileVY) / velocitySq
-                );
+                float projection = Math.max(0, (fx * projectileVX + fy * projectileVY) / velocitySq);
 
                 float px = x + projectileVX * projection;
                 float py = y + projectileVY * projection;
@@ -389,9 +388,7 @@ public class BubbleShooterScreen extends Screen {
                     continue;
                 }
 
-                float offset = (float) Math.sqrt(
-                        Math.max(0, (radiusSq - distanceSq) / velocitySq)
-                );
+                float offset = (float) Math.sqrt(Math.max(0, (radiusSq - distanceSq) / velocitySq));
 
                 float time = Math.max(0, projection - offset);
 
@@ -573,7 +570,7 @@ public class BubbleShooterScreen extends Screen {
 
         score += match.size() * 10;
 
-        PlayingSoundManager.playSound(SoundEvents.DEEPSLATE_BREAK, 1.2f, vol()*1.5f);
+        PlayingSoundManager.playSound(SoundEvents.DEEPSLATE.breakSound().get(), 1.2f, vol() * 1.5f);
 
         removeFloatingBubbles();
     }
@@ -612,12 +609,7 @@ public class BubbleShooterScreen extends Screen {
             int x = p[0];
             int y = p[1];
 
-            int[][] dirs = {
-                    {-1, 0},
-                    {1, 0},
-                    {0, -1},
-                    {0, 1}
-            };
+            int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
             for (int[] dir : dirs) {
                 int nx = x + dir[0];
@@ -736,9 +728,7 @@ public class BubbleShooterScreen extends Screen {
     }
 
     private void drawQueuedBubble(GuiGraphicsExtractor context) {
-        float scale = 0.65f + 0.35f * easeOutBack(
-                clamp(nextAnimation, 0f, 1f)
-        );
+        float scale = 0.65f + 0.35f * easeOutBack(clamp(nextAnimation, 0f, 1f));
 
         drawBubble(context, getLauncherX() - BUBBLE_SIZE * 1.8f, getLauncherY() + 2, BUBBLE_SIZE - 2, nextColor, scale);
     }
@@ -872,14 +862,14 @@ public class BubbleShooterScreen extends Screen {
     }
 
     private void drawScore(GuiGraphicsExtractor context) {
-        Component scoreText = Component.translatable("minigame.bubbleshooter.score").append(""+score);
-        Component highText = Component.translatable("minigame.bubbleshooter.highScore").append(""+getHighScore());
+        Component scoreText = Component.translatable("minigame.bubbleshooter.score").append("" + score);
+        Component highText = Component.translatable("minigame.bubbleshooter.highScore").append("" + getHighScore());
 
         int center = getGameLeft() + GAME_WIDTH / 2;
 
-        context.text(font, scoreText, center - font.width(scoreText) / 2, getGameTop() - 28-1, 0xFFFFFFFF, true);
+        context.text(font, scoreText, center - font.width(scoreText) / 2, getGameTop() - 28 - 1, 0xFFFFFFFF, true);
 
-        context.text(font, highText, center - font.width(highText) / 2, getGameTop() - 16-1, 0xFFFFD95A, true);
+        context.text(font, highText, center - font.width(highText) / 2, getGameTop() - 16 - 1, 0xFFFFD95A, true);
     }
 
     private void drawGameOver(GuiGraphicsExtractor context) {
@@ -907,7 +897,7 @@ public class BubbleShooterScreen extends Screen {
         matrices.pushMatrix();
         matrices.translate(x, y);
 
-        context.blit(RenderPipelines.GUI_TEXTURED, BUBBLE_TEXTURE, -renderSize / 2, -renderSize / 2, 0, 0, renderSize, renderSize, renderSize, renderSize, color);
+        context.blit(GuiPipeline.TEXTURED, BUBBLE_TEXTURE, -renderSize / 2, -renderSize / 2, 0, 0, renderSize, renderSize, renderSize, renderSize, color);
 
         matrices.popMatrix();
     }
@@ -917,8 +907,7 @@ public class BubbleShooterScreen extends Screen {
 
         for (int row = 0; row < GRID_ROWS; row++) {
             for (int col = 0; col < GRID_COLS; col++) {
-                if (board[col][row] != 0 &&
-                        getCellCenterY(row) + boardOffset >= line) {
+                if (board[col][row] != 0 && getCellCenterY(row) + boardOffset >= line) {
                     return true;
                 }
             }
@@ -939,8 +928,6 @@ public class BubbleShooterScreen extends Screen {
     private int getHighScore() {
         return MinigameRegistry.getConfig(BubbleShooterConfig.class).highScore;
     }
-
-    //and this shitty methods...
 
     private float vol() {
         return PlayingSoundManager.vol(MinigameRegistry.getConfig(BubbleShooterVisibleConfig.class).volume);
@@ -963,8 +950,7 @@ public class BubbleShooterScreen extends Screen {
     }
 
     private int getBoardLeft() {
-        return getGameLeft() +
-                (GAME_WIDTH - BOARD_WIDTH) / 2;
+        return getGameLeft() + (GAME_WIDTH - BOARD_WIDTH) / 2;
     }
 
     private int getBoardTop() {

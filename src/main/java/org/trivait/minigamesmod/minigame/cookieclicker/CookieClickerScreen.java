@@ -4,11 +4,11 @@ import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2fStack;
@@ -25,7 +25,7 @@ import java.util.Locale;
 import java.util.Random;
 
 public class CookieClickerScreen extends Screen {
-    private Screen parent;
+    private final Screen parent;
     public CookieClicker minigame;
     private CookieWidget cookieWidget;
 
@@ -58,7 +58,7 @@ public class CookieClickerScreen extends Screen {
 
     private static final Identifier BACKGROUND_TEXTURE = Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "textures/minigame/cookie_clicker/background.png");
 
-    private List<Cookie> cookiesWidgets = new ArrayList<>();
+    private final List<Cookie> cookiesWidgets = new ArrayList<>();
 
     public CookieClickerScreen(Screen parent, CookieClicker minigame) {
         super(Component.empty());
@@ -77,7 +77,7 @@ public class CookieClickerScreen extends Screen {
         int upgradePanelWidth = gameWidth - cookiePanelWidth;
 
         if (!loaded) {
-            loaded=true;
+            loaded = true;
             load();
         }
 
@@ -166,8 +166,8 @@ public class CookieClickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         Font tr = Minecraft.getInstance().font;
         Matrix3x2fStack matrices = context.pose();
 
@@ -177,7 +177,6 @@ public class CookieClickerScreen extends Screen {
         int gameY = (height - gameHeight) / 2;
 
         int cookiePanelWidth = gameWidth / 3 * 2;
-        int upgradePanelWidth = gameWidth - cookiePanelWidth;
 
         context.centeredText(tr, String.format(Component.translatable("minigame.cookieclicker.bakery").getString(), playerName), gameX + (cookiePanelWidth / 2), gameY + 20 + 1 - 2, -1);
 
@@ -198,8 +197,8 @@ public class CookieClickerScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         int gameWidth = width - 80;
         int gameHeight = height - 40;
         int gameX = (width - gameWidth) / 2;
@@ -213,7 +212,7 @@ public class CookieClickerScreen extends Screen {
         context.verticalLine(gameX, gameY, gameY + gameHeight, -1);
         context.verticalLine(gameX + gameWidth, gameY, gameY + gameHeight, -1);
 
-        context.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, gameX + 1, gameY + 1, 0, 0, gameWidth - 1, gameHeight - 1, 32, 32);
+        context.blit(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, gameX + 1, gameY + 1, 0, 0, gameWidth - 1, gameHeight - 1, 32, 32);
         context.verticalLine(gameX + cookiePanelWidth, gameY, gameY + gameHeight, -1);
 
         context.centeredText(font, Component.translatable("minigame.cookieclicker.shop").withStyle(style -> style.withBold(true)), gameX + cookiePanelWidth + upgradePanelWidth / 2, gameY + 11, -1);
@@ -279,7 +278,6 @@ public class CookieClickerScreen extends Screen {
 
         return String.format(Locale.US, "%.1f%s", number, suffixes[suffixIndex]);
     }
-
 
     private void saveGame() {
         MinigameRegistry.getConfig(CookieClickerConfig.class).cookies = cookies;
@@ -354,10 +352,7 @@ public class CookieClickerScreen extends Screen {
             matrices.translate(x, y);
             matrices.scale(scale, scale);
             matrices.rotate((float) Math.toRadians(rotate));
-            ctx.blit(RenderPipelines.GUI_TEXTURED,
-                    Identifier.withDefaultNamespace("textures/item/cookie.png"),
-                    -8, -8, 0, 0, 16, 16, 16, 16
-            );
+            ctx.blit(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("textures/item/cookie.png"), -8, -8, 0, 0, 16, 16, 16, 16);
             matrices.popMatrix();
         }
     }

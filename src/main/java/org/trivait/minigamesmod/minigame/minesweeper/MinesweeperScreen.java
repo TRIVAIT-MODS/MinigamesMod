@@ -1,17 +1,16 @@
 package org.trivait.minigamesmod.minigame.minesweeper;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -19,8 +18,11 @@ import org.joml.Matrix3x2fStack;
 import org.trivait.minigamesmod.MinigamesMod;
 import org.trivait.minigamesmod.api.MinigameRegistry;
 import org.trivait.minigamesmod.gui.widget.ConfigButton;
-import org.trivait.minigamesmod.minigame.minesweeper.game.*;
-import org.trivait.minigamesmod.minigame.minesweeper.screen.SelectLeaderboardScreen;
+import org.trivait.minigamesmod.minigame.minesweeper.game.Cell;
+import org.trivait.minigamesmod.minigame.minesweeper.game.GameBoard;
+import org.trivait.minigamesmod.minigame.minesweeper.game.GameMode;
+import org.trivait.minigamesmod.minigame.minesweeper.game.GameSettings;
+import org.trivait.minigamesmod.minigame.minesweeper.game.SavedGame;
 import org.trivait.minigamesmod.minigame.minesweeper.screen.widget.DigitDisplayWidget;
 import org.trivait.minigamesmod.minigame.minesweeper.screen.widget.ExplosionAnimation;
 import org.trivait.minigamesmod.minigame.minesweeper.screen.widget.SmileyButtonWidget;
@@ -35,15 +37,15 @@ public class MinesweeperScreen extends Screen {
     private static final Identifier TEX_TNT_SIDE = Identifier.withDefaultNamespace("textures/block/tnt_side.png");
 
     private static final Component[] ADJ_TEXT = {
-        Component.empty(),
-        Component.literal("1").withStyle(s -> s.withBold(true)),
-        Component.literal("2").withStyle(s -> s.withBold(true)),
-        Component.literal("3").withStyle(s -> s.withBold(true)),
-        Component.literal("4").withStyle(s -> s.withBold(true)),
-        Component.literal("5").withStyle(s -> s.withBold(true)),
-        Component.literal("6").withStyle(s -> s.withBold(true)),
-        Component.literal("7").withStyle(s -> s.withBold(true)),
-        Component.literal("8").withStyle(s -> s.withBold(true)),
+            Component.empty(),
+            Component.literal("1").withStyle(s -> s.withBold(true)),
+            Component.literal("2").withStyle(s -> s.withBold(true)),
+            Component.literal("3").withStyle(s -> s.withBold(true)),
+            Component.literal("4").withStyle(s -> s.withBold(true)),
+            Component.literal("5").withStyle(s -> s.withBold(true)),
+            Component.literal("6").withStyle(s -> s.withBold(true)),
+            Component.literal("7").withStyle(s -> s.withBold(true)),
+            Component.literal("8").withStyle(s -> s.withBold(true)),
     };
 
     private static final int TOP_BAR_H = 28;
@@ -66,8 +68,8 @@ public class MinesweeperScreen extends Screen {
 
     public final GameMode gameMode;
 
-    private MinesweeperGame minigame;
-    private Screen parent;
+    private final MinesweeperGame minigame;
+    private final Screen parent;
 
     public MinesweeperScreen(GameSettings settings, GameMode gameMode, MinesweeperGame minigame, Screen parent) {
         super(Component.empty());
@@ -126,12 +128,7 @@ public class MinesweeperScreen extends Screen {
         this.addRenderableWidget(returnButton);
 
         int smileSize = Math.max(18, Math.min(26, TOP_BAR_H - 2));
-        smileyBtn = new SmileyButtonWidget(
-            this.width / 2 - smileSize / 2,
-            topBarY + (TOP_BAR_H - smileSize) / 2,
-            smileSize,
-            this::resetGame
-        );
+        smileyBtn = new SmileyButtonWidget(this.width / 2 - smileSize / 2, topBarY + (TOP_BAR_H - smileSize) / 2, smileSize, this::resetGame);
         this.addRenderableWidget(smileyBtn);
 
         minesDisplay = new DigitDisplayWidget(3);
@@ -159,23 +156,23 @@ public class MinesweeperScreen extends Screen {
 
     protected GameBoard.SoundCallback makeSoundCallback() {
         return new GameBoard.SoundCallback() {
-            MinesweeperVisibleConfig cfg = MinigameRegistry.getConfig(MinesweeperVisibleConfig.class);
+            final MinesweeperVisibleConfig cfg = MinigameRegistry.getConfig(MinesweeperVisibleConfig.class);
+
             public void onReveal() {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    SoundEvents.DEEPSLATE_BREAK, 0.25f, (float) cfg.soundsVolume /100));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.DEEPSLATE.breakSound().get(), 0.25f, (float) cfg.soundsVolume / 100));
             }
+
             public void onExplode(int cellX, int cellY) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    SoundEvents.GENERIC_EXPLODE.value(), 0.7f, (float) cfg.soundsVolume /100));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE, 0.7f, (float) cfg.soundsVolume / 100));
                 if (cfg.enableExplosionAnimation) {
                     int cx = gridX + cellX * cellSize + cellSize / 2;
                     int cy = gridY + cellY * cellSize + cellSize / 2;
                     explosions.add(new ExplosionAnimation(cx, cy, cellSize * 3));
                 }
             }
+
             public void onWin() {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    SoundEvents.FIREWORK_ROCKET_BLAST, 0.8f, (float) cfg.soundsVolume /100));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.FIREWORK_ROCKET_BLAST), 0.8f, (float) cfg.soundsVolume / 100));
             }
         };
     }
@@ -184,7 +181,7 @@ public class MinesweeperScreen extends Screen {
     public void onClose() {
         if (board != null) MinesweeperGame.setSavedGame(board.toSavedGame());
         super.onClose();
-        if (parent!=null) mc.gui.setScreen(parent);
+        if (parent != null) mc.gui.setScreen(parent);
     }
 
     @Override
@@ -213,7 +210,10 @@ public class MinesweeperScreen extends Screen {
         if (board == null) return super.mouseClicked(click, doubled);
 
         if (!board.alive || board.won) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT) { resetGame(); return true; }
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+                resetGame();
+                return true;
+            }
             return super.mouseClicked(click, doubled);
         }
 
@@ -222,8 +222,7 @@ public class MinesweeperScreen extends Screen {
         if (gx < 0 || gx >= board.w || gy < 0 || gy >= board.h)
             return super.mouseClicked(click, doubled);
 
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(
-            SoundEvents.NOTE_BLOCK_HAT.value(), 0.20f, (float) cfg.soundsVolume /100));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 0.20f, (float) cfg.soundsVolume / 100));
 
         Cell c = board.grid[gy][gx];
 
@@ -248,8 +247,7 @@ public class MinesweeperScreen extends Screen {
                 board.elapsedSeconds = 0;
             }
             if (!cfg.enableAnimations) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    SoundEvents.DEEPSLATE_BREAK, 0.25f, (float) cfg.soundsVolume /100));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.STONE.breakSound().get(), 0.25f, (float) cfg.soundsVolume / 100));
             }
             board.startRevealWave(gx, gy, cfg.enableAnimations);
             MinesweeperGame.setSavedGame(board.toSavedGame());
@@ -260,8 +258,11 @@ public class MinesweeperScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
+        super.extractRenderState(context);
         if (board == null) return;
         drawTopBar(context);
         drawGrid(context, mouseX, mouseY);
@@ -275,15 +276,15 @@ public class MinesweeperScreen extends Screen {
         int hy1 = smileyBtn.getY(), hy2 = hy1 + smileyBtn.getHeight();
         int bg = 0xFF2B2B2B, border = 0xFF555555;
 
-        context.fill(topBarX, topBarY, hx1,  barY2, bg);
+        context.fill(topBarX, topBarY, hx1, barY2, bg);
         context.fill(hx2, topBarY, barX2, barY2, bg);
         context.fill(hx1, topBarY, hx2, hy1, bg);
         context.fill(hx1, hy2, hx2, barY2, bg);
 
         context.fill(topBarX, topBarY, barX2, topBarY + 1, border);
-        context.fill(topBarX, barY2 - 1,  barX2, barY2, border);
+        context.fill(topBarX, barY2 - 1, barX2, barY2, border);
         context.fill(topBarX, topBarY, topBarX + 1, barY2, border);
-        context.fill(barX2 - 1,  topBarY, barX2, barY2, border);
+        context.fill(barX2 - 1, topBarY, barX2, barY2, border);
 
         minesDisplay.setValue(Math.max(0, board.mines - board.flaggedCount));
         timerDisplay.setValue(board.elapsedSeconds);
@@ -309,8 +310,7 @@ public class MinesweeperScreen extends Screen {
                 int cx = x + half, cy = y + half;
                 Cell c = board.grid[yy][xx];
 
-                boolean hovered = mouseX >= x && mouseX < x + cellSize
-                               && mouseY >= y && mouseY < y + cellSize;
+                boolean hovered = mouseX >= x && mouseX < x + cellSize && mouseY >= y && mouseY < y + cellSize;
                 boolean revealedBg = c.revealed && !(c.flagged && !board.alive && !board.won);
                 int bg = revealedBg ? 0xFF2D2D2D : 0xFF454545;
                 if (hovered && !revealedBg) bg = brighten(bg, 0.10f);
@@ -352,27 +352,24 @@ public class MinesweeperScreen extends Screen {
     }
 
     private void drawCellContent(GuiGraphicsExtractor context, Cell c, int cx, int cy, int texSize, float textScale) {
-
         Matrix3x2fStack matrices = context.pose();
         if (c.revealed) {
             if (c.mine && !board.won) {
                 Identifier tex = (c.flagged && !board.alive) ? TEX_FLAG : TEX_TNT_SIDE;
-                context.blit(RenderPipelines.GUI_TEXTURED, tex, cx - texSize / 2, cy - texSize / 2, 0, 0, texSize, texSize, texSize, texSize);
+                context.blit(GuiPipeline.TEXTURED, tex, cx - texSize / 2, cy - texSize / 2, 0, 0, texSize, texSize, texSize, texSize);
             } else if (c.adjacent > 0) {
                 Component numText = ADJ_TEXT[c.adjacent];
                 int color = getAdjColor(c.adjacent);
                 matrices.pushMatrix();
                 matrices.translate(cx, cy);
                 if (textScale != 1.0f) matrices.scale(textScale, textScale);
-                matrices.translate(
-                    -mc.font.width(numText) / 2f,
-                    -mc.font.lineHeight / 2f);
+                matrices.translate(-mc.font.width(numText) / 2f, -mc.font.lineHeight / 2f);
                 context.text(mc.font, numText, 0, 0, color, false);
                 matrices.popMatrix();
             }
         } else if (c.flagged) {
             Identifier tex = (!board.alive && !board.won && !c.mine) ? TEX_BARRIER : TEX_FLAG;
-            context.blit(RenderPipelines.GUI_TEXTURED, tex, cx - texSize / 2, cy - texSize / 2, 0, 0, texSize, texSize, texSize, texSize);
+            context.blit(GuiPipeline.TEXTURED, tex, cx - texSize / 2, cy - texSize / 2, 0, 0, texSize, texSize, texSize, texSize);
         }
     }
 
@@ -392,8 +389,8 @@ public class MinesweeperScreen extends Screen {
     private static int brighten(int color, float amount) {
         int a = (color >>> 24) & 0xFF;
         int r = Math.min(255, (int) (((color >>> 16) & 0xFF) * (1f + amount)));
-        int g = Math.min(255, (int) (((color >>> 8)  & 0xFF) * (1f + amount)));
-        int b = Math.min(255, (int) ((color & 0xFF)           * (1f + amount)));
+        int g = Math.min(255, (int) (((color >>> 8) & 0xFF) * (1f + amount)));
+        int b = Math.min(255, (int) ((color & 0xFF) * (1f + amount)));
         return (a << 24) | (r << 16) | (g << 8) | b;
     }
 

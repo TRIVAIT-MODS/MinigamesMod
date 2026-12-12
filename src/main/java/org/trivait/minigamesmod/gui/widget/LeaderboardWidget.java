@@ -3,10 +3,10 @@ package org.trivait.minigamesmod.gui.widget;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.trivait.minigamesmod.leaderboard.Leaderboard;
 import org.trivait.minigamesmod.leaderboard.LeaderboardEntry;
 
@@ -31,8 +31,7 @@ public class LeaderboardWidget extends AbstractWidget {
     private static final int COLOR_SILVER = 0xFFB0B0B0;
     private static final int COLOR_BRONZE = 0xFFCD7F32;
 
-    private static final boolean SMOOTH =
-            FabricLoader.getInstance().isModLoaded("smoothscroll");
+    private static final boolean SMOOTH = FabricLoader.getInstance().isModLoaded("smoothscroll");
 
     private final Leaderboard leaderboard;
 
@@ -54,29 +53,29 @@ public class LeaderboardWidget extends AbstractWidget {
         loading = true;
         error = null;
 
-        leaderboard.getEntries().whenComplete((list, throwable) ->
-                Minecraft.getInstance().execute(() -> {
-                    if (throwable != null) {
-                        System.out.println("[LeaderboardWidget] ERROR:");
-                        throwable.printStackTrace();
+        leaderboard.getEntries().whenComplete((list, throwable) -> Minecraft.getInstance().execute(() -> {
+            if (throwable != null) {
+                System.out.println("[LeaderboardWidget] ERROR:");
+                throwable.printStackTrace();
 
-                        entries = List.of();
-                        error = throwable.getCause() != null ? throwable.getCause().getMessage() : throwable.getMessage();
-                    } else {
-                        entries = list;
-                        error = null;
-                    }
-                    scrollOffset = 0;
-                    smoothScrollOffset = 0;
-                    scrollTarget = 0;
-                    loading = false;
-                })
-        );
+                entries = List.of();
+                error = throwable.getCause() != null ? throwable.getCause().getMessage() : throwable.getMessage();
+            } else {
+                entries = list;
+                error = null;
+            }
+            scrollOffset = 0;
+            smoothScrollOffset = 0;
+            scrollTarget = 0;
+            loading = false;
+        }));
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor ctx) {
         Minecraft mc = Minecraft.getInstance();
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
 
         int x = getX();
         int y = getY();
@@ -105,6 +104,7 @@ public class LeaderboardWidget extends AbstractWidget {
             drawCentered(ctx, mc, "Error: " + error, x, listY, w, listH, 0xFFFF5555);
             return;
         }
+
         int visibleRows = listH / ROW_H;
         int maxScroll = Math.max(0, entries.size() - visibleRows);
 
@@ -130,7 +130,6 @@ public class LeaderboardWidget extends AbstractWidget {
         int rankW = mc.font.width("000. ");
 
         for (int i = 0; i < visibleRows + 2 && i + baseRow < entries.size(); i++) {
-
             int rowY = listY + i * ROW_H - pixelOffset;
             int rank = i + baseRow + 1;
 
@@ -144,41 +143,32 @@ public class LeaderboardWidget extends AbstractWidget {
             boolean top3 = rank <= 3;
 
             MutableComponent rankText = Component.literal(rank + ".").withStyle(s -> s.withBold(top3));
-
             ctx.text(mc.font, rankText, x + PAD_X, rowY + 2, placeColor, false);
 
             MutableComponent nameText = Component.literal(entry.name()).withStyle(s -> s.withBold(true));
-            int nameColor = entry.name().equalsIgnoreCase(Minecraft.getInstance().getGameProfile().name())
-                    ? 0xFF0094FF
-                    : (top3 ? placeColor : COLOR_WHITE);
+            int nameColor = entry.name().equalsIgnoreCase(Minecraft.getInstance().getGameProfile().name()) ? 0xFF0094FF : (top3 ? placeColor : COLOR_WHITE);
             ctx.text(mc.font, nameText, x + PAD_X + rankW, rowY + 2, nameColor, false);
 
             MutableComponent valueText = Component.literal(String.valueOf(entry.value())).withStyle(s -> s.withBold(true));
-
             int vx = x + 1 + rowW - PAD_X - mc.font.width(valueText);
-
             ctx.text(mc.font, valueText, vx, rowY + 2, top3 ? placeColor : COLOR_WHITE, false);
         }
 
         ctx.disableScissor();
 
         if (needsScrollbar) {
-
             int sbX = x + w - SB_W - 2;
-
             float ratio = (float) visibleRows / entries.size();
-
             int thumbH = Math.max(8, (int) (listH * ratio));
-
             float scrollFrac = maxScroll == 0 ? 0f : renderOffset / maxScroll;
-
             int thumbY = listY + (int) ((listH - thumbH) * scrollFrac);
 
             ctx.fill(sbX, listY, sbX + SB_W, y + h - 1, 0xFF333333);
-
             ctx.fill(sbX, thumbY, sbX + SB_W, thumbY + thumbH, 0xFF888888);
         }
-    }    private static int placeColor(int rank) {
+    }
+
+    private static int placeColor(int rank) {
         return switch (rank) {
             case 1 -> COLOR_GOLD;
             case 2 -> COLOR_SILVER;
@@ -189,7 +179,6 @@ public class LeaderboardWidget extends AbstractWidget {
 
     private void drawCentered(GuiGraphicsExtractor ctx, Minecraft mc, String text, int x, int y, int w, int h, int color) {
         int tw = mc.font.width(text);
-
         ctx.text(mc.font, text, x + (w - tw) / 2, y + (h - mc.font.lineHeight) / 2, color, false);
     }
 
@@ -203,17 +192,12 @@ public class LeaderboardWidget extends AbstractWidget {
 
         if (SMOOTH) {
             scrollTarget = Math.max(0, Math.min(scrollTarget - (float) (verticalAmount * 3), maxScroll));
-
             scrollOffset = (int) scrollTarget;
         } else {
             scrollOffset = Math.max(0, Math.min(scrollOffset - (int) (verticalAmount * 3), maxScroll));
         }
 
         return true;
-    }
-
-    private int getEntryCount() {
-        return entries.size();
     }
 
     @Override

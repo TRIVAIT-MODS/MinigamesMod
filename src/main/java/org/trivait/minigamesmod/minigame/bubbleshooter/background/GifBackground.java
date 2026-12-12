@@ -3,8 +3,9 @@ package org.trivait.minigamesmod.minigame.bubbleshooter.background;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -23,8 +24,7 @@ import java.util.List;
 
 public class GifBackground extends Background {
 
-    private static final Identifier TEXTURE_PREFIX =
-            Identifier.fromNamespaceAndPath("minigamesmod", "bubbleshooter_gif");
+    private static final Identifier TEXTURE_PREFIX = Identifier.fromNamespaceAndPath("minigamesmod", "bubbleshooter_gif");
 
     private final List<Frame> frames = new ArrayList<>();
 
@@ -79,7 +79,6 @@ public class GifBackground extends Background {
         List<Frame> newFrames = new ArrayList<>();
 
         try (ImageInputStream stream = ImageIO.createImageInputStream(gifFile)) {
-
             if (stream == null) {
                 loaded = true;
                 lastModified = modified;
@@ -102,7 +101,6 @@ public class GifBackground extends Background {
                 readLogicalScreenSize(reader);
 
                 BufferedImage master = new BufferedImage(gifWidth, gifHeight, BufferedImage.TYPE_INT_ARGB);
-
                 Graphics2D graphics = master.createGraphics();
 
                 try {
@@ -138,22 +136,21 @@ public class GifBackground extends Background {
                         graphics.setComposite(AlphaComposite.SrcOver);
                         graphics.drawImage(frameImage, info.offsetX, info.offsetY, null);
 
-                        NativeImage nativeImage = convertToNativeImage(master);
-
                         Identifier frameId = Identifier.fromNamespaceAndPath(TEXTURE_PREFIX.getNamespace(), TEXTURE_PREFIX.getPath() + "_" + loadId + "_frame_" + i);
+                        TextureResources resources;
 
-                        DynamicTexture texture = new DynamicTexture(frameId::toString, nativeImage);
+                        try (NativeImage nativeImage = convertToNativeImage(master)) {
+                            resources = TextureResources.from2dImage(frameId::toString, nativeImage);
+                            Minecraft.getInstance().getTextureManager().registerProvider(frameId, new ExternalTextureProvider(resources));
+                        }
 
-                        Minecraft.getInstance().getTextureManager().register(frameId, texture);
-
-                        float durationSeconds =
-                                info.delayCentiseconds / 100.0f;
+                        float durationSeconds = info.delayCentiseconds / 100.0f;
 
                         if (durationSeconds <= 0.0f) {
                             durationSeconds = 0.1f;
                         }
 
-                        Frame frame = new Frame(frameId, texture, durationSeconds, info.disposalMethod, info.offsetX, info.offsetY, info.width, info.height);
+                        Frame frame = new Frame(frameId, resources, durationSeconds, info.disposalMethod, info.offsetX, info.offsetY, info.width, info.height);
 
                         newFrames.add(frame);
                         totalDuration += durationSeconds;
@@ -174,7 +171,6 @@ public class GifBackground extends Background {
                 totalTime = 0.0f;
                 totalDuration = 0.0f;
             }
-
         } catch (Exception ignored) {
             clearFrames();
 
@@ -193,14 +189,11 @@ public class GifBackground extends Background {
 
             if (format != null) {
                 IIOMetadataNode root = (IIOMetadataNode) streamMetadata.getAsTree(format);
-
                 var screenDesc = root.getElementsByTagName("LogicalScreenDescriptor");
 
                 if (screenDesc.getLength() > 0) {
                     IIOMetadataNode node = (IIOMetadataNode) screenDesc.item(0);
-
                     String width = node.getAttribute("logicalScreenWidth");
-
                     String height = node.getAttribute("logicalScreenHeight");
 
                     if (!width.isEmpty()) {
@@ -229,17 +222,14 @@ public class GifBackground extends Background {
         int offsetY = 0;
 
         String disposalMethod = "doNotDispose";
-
         String format = metadata.getNativeMetadataFormatName();
 
         if (format != null) {
             IIOMetadataNode root = (IIOMetadataNode) metadata.getAsTree(format);
-
             var gce = root.getElementsByTagName("GraphicControlExtension");
 
             if (gce.getLength() > 0) {
                 IIOMetadataNode node = (IIOMetadataNode) gce.item(0);
-
                 String delayValue = node.getAttribute("delayTime");
 
                 if (!delayValue.isEmpty()) {
@@ -257,9 +247,7 @@ public class GifBackground extends Background {
 
             if (imageDescriptor.getLength() > 0) {
                 IIOMetadataNode node = (IIOMetadataNode) imageDescriptor.item(0);
-
                 String x = node.getAttribute("imageLeftPosition");
-
                 String y = node.getAttribute("imageTopPosition");
 
                 if (!x.isEmpty()) {
@@ -277,7 +265,6 @@ public class GifBackground extends Background {
 
     private BufferedImage copyImage(BufferedImage source) {
         BufferedImage copy = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
-
         Graphics2D graphics = copy.createGraphics();
 
         try {
@@ -309,9 +296,9 @@ public class GifBackground extends Background {
                     a = 255;
                 }
 
-                int abgr = (a << 24) | (b << 16) | (g << 8) | r;
+                int adjustedArgb = (a << 24) | (r << 16) | (g << 8) | b;
 
-                nativeImage.setPixel(x, y, argb);
+                nativeImage.setPixel(x, y, adjustedArgb);
             }
         }
 
@@ -328,7 +315,7 @@ public class GifBackground extends Background {
             }
 
             try {
-                frame.texture.close();
+                frame.resources.close();
             } catch (Exception ignored) {
             }
         }
@@ -373,7 +360,6 @@ public class GifBackground extends Background {
         }
 
         Identifier currentFrameId = frames.get(0).id;
-
         float elapsed = 0.0f;
 
         for (Frame frame : frames) {
@@ -385,7 +371,7 @@ public class GifBackground extends Background {
             }
         }
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, currentFrameId, x, y, 0.0f, 0.0f, width, height, width, height);
+        ctx.blit(GuiPipeline.TEXTURED, currentFrameId, x, y, 0.0f, 0.0f, width, height, width, height);
     }
 
     public void close() {
@@ -397,7 +383,7 @@ public class GifBackground extends Background {
         totalDuration = 0.0f;
     }
 
-    private record Frame(Identifier id, DynamicTexture texture, float duration, String disposalMethod, int offX, int offY, int width, int height) { }
+    private record Frame(Identifier id, TextureResources resources, float duration, String disposalMethod, int offX, int offY, int width, int height) { }
 
     private record FrameInfo(int delayCentiseconds, int offsetX, int offsetY, String disposalMethod, int width, int height) { }
 }

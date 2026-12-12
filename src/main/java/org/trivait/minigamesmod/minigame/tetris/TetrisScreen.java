@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -19,9 +20,8 @@ import org.trivait.minigamesmod.api.MinigameRegistry;
 import org.trivait.minigamesmod.gui.widget.ConfigButton;
 import org.trivait.minigamesmod.minigame.tetris.mino.*;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Random;
 
 public class TetrisScreen extends Screen {
     public static int dropInterval = 60;
@@ -66,7 +66,7 @@ public class TetrisScreen extends Screen {
     public static Mino currentMino;
     public static Mino nextMino;
 
-    private Tetris tetris;
+    private final Tetris tetris;
 
     public TetrisScreen(Screen parent, Tetris tetris) {
         super(Component.nullToEmpty("Tetris Screen"));
@@ -147,7 +147,7 @@ public class TetrisScreen extends Screen {
             reset();
         }
         if (!currentMino.active) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("block.stone.place")), 1.5F, vol()));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("block.stone.place"))), 1.5F, vol()));
             score += 10;
 
             staticBlocks.add(currentMino.b[0]);
@@ -165,19 +165,26 @@ public class TetrisScreen extends Screen {
             if (lines > 0) {
                 combo++;
                 if (combo > 1) {
-                    onScreenText = Component.translatable("minigame.tetris.combo").append(" x"+combo);
+                    onScreenText = Component.translatable("minigame.tetris.combo").append(" x" + combo);
                     onScreenTextOpacity = 30;
                     onScreenTextColour = (combo > 3 ? CommonColors.RED : (combo > 2 ? CommonColors.YELLOW : CommonColors.WHITE));
                     score += 50 * (combo - 1);
                 }
             } else combo = 0;
             switch (lines) {
-                case 1: score += 100; break;
-                case 2: score += 300; break;
-                case 3: score += 500; break;
-                case 4: score += 800;
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.generic.explode")), 0.8F, vol()));
-                    animations.add(new Animation(this.width/2 - width/2, currentMino.b[2].y, width, height, "explosion", 20));
+                case 1:
+                    score += 100;
+                    break;
+                case 2:
+                    score += 300;
+                    break;
+                case 3:
+                    score += 500;
+                    break;
+                case 4:
+                    score += 800;
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.generic.explode"))), 0.8F, vol()));
+                    animations.add(new Animation(this.width / 2 - width / 2, currentMino.b[2].y, width, height, "explosion", 20));
                     onScreenText = Component.translatable("minigame.tetris.tetris");
                     onScreenTextColour = 11141290;
                     onScreenTextOpacity = 30;
@@ -213,12 +220,12 @@ public class TetrisScreen extends Screen {
                     HEIGHT - (int) (Block.SIZE * 2.5f));
         }
         float frameDuration = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
-        currentMino.update(frameDuration*3);
-        animation+=frameDuration*3;
+        currentMino.update(frameDuration * 3);
+        animation += frameDuration * 3;
     }
 
     private void gameOver() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.pig.ambient")), 1.0F, vol()));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.pig.ambient"))), 1.0F, vol()));
         isNewHighScore = score > MinigameRegistry.getConfig(TetrisConfig.class).tetrisHighScore;
         active = false;
         tetris.getLeaderboard().doPost(score);
@@ -232,7 +239,7 @@ public class TetrisScreen extends Screen {
         if (count < gridX) {
             return false;
         }
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("block.deepslate.break")), 1.0F, vol()));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("block.deepslate.break"))), 1.0F, vol()));
         linesCleared++;
         for (Block block : staticBlocks) {
             if (block.y == y) {
@@ -251,8 +258,9 @@ public class TetrisScreen extends Screen {
         return true;
     }
 
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        if (active) super.extractRenderState(context, mouseX, mouseY, delta);
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        if (active) super.extractRenderState(context);
         //called here as this is run quite frequently
         if (!paused && active) manager();
         if (paused) {
@@ -271,24 +279,22 @@ public class TetrisScreen extends Screen {
         context.pose().translate(offsetX, offsetY);
 
         //draw border
-
         context.horizontalLine(leftX - 1, rightX, topY - 1 + Block.SIZE * 3, new Color(1, 0, 0, 0.3f).getRGB());
         context.outline(leftX - 1, topY - 1, WIDTH + 2, HEIGHT + 2, CommonColors.WHITE);
 
         //draw moving mino
-        if (currentMino!= null) {
+        if (currentMino != null) {
             currentMino.draw(context);
             //draw hard drop
             if (hardDrop > 0) currentMino.drawHardDrop(context);
         }
 
-
         //draw next mino
         context.outline(rightX + Block.SIZE - 1, bottomY - nextHEIGHT + 1, nextWIDTH + 2, nextHEIGHT, CommonColors.WHITE);
         Component nextText = Component.translatable("minigame.tetris.next");
         context.text(this.font, nextText, rightX + Block.SIZE * 2,
-                bottomY - nextHEIGHT + Block.SIZE/2, CommonColors.WHITE, true);
-        if (nextMino!= null) nextMino.draw(context);
+                bottomY - nextHEIGHT + Block.SIZE / 2, CommonColors.WHITE, true);
+        if (nextMino != null) nextMino.draw(context);
 
         //draw score
         Component scoreText = Component.translatable("minigame.tetris.score").append(": " + score);
@@ -305,15 +311,15 @@ public class TetrisScreen extends Screen {
 
         //draw destroying minos
         for (Block d : destroying) {
-            d.destroying += Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks()*3;
-            if (d.destroying>9) d.destroying = 9;
+            d.destroying += Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks() * 3;
+            if (d.destroying > 9) d.destroying = 9;
             d.draw(context);
         }
         destroying.removeIf(d -> d.destroying >= 9);
 
         //draw explosions
         for (Animation a : animations) {
-            if (a.animation.equals("explosion")) a.draw(context, this.width/2 - a.width/2, topY + a.y - a.height/2);
+            if (a.animation.equals("explosion")) a.draw(context, this.width / 2 - a.width / 2, topY + a.y - a.height / 2);
             else a.draw(context);
             a.frame += 1f;
         }
@@ -321,14 +327,14 @@ public class TetrisScreen extends Screen {
 
         //draw paused text
         Component pausedText = Component.translatable("minigame.tetris.paused");
-        if (paused&&active) context.text(this.font, pausedText, this.width / 2 - (3 * pausedText.getString().length()),
+        if (paused && active) context.text(this.font, pausedText, this.width / 2 - (3 * pausedText.getString().length()),
                 this.height / 2 - 7, CommonColors.WHITE, true);
 
         //draw combo and tetris texts
         if (onScreenTextOpacity > 0) {
             Color base = new Color(onScreenTextColour, false);
-            float alpha = Math.clamp(onScreenTextOpacity/10f,0,1);
-            Color color = new Color(base.getRed()/255f, base.getGreen()/255f, base.getBlue()/255f, alpha);
+            float alpha = Math.clamp(onScreenTextOpacity / 10f, 0, 1);
+            Color color = new Color(base.getRed() / 255f, base.getGreen() / 255f, base.getBlue() / 255f, alpha);
             context.text(this.font, onScreenText, this.width / 2 - onScreenText.getString().length(), this.height / 2, color.getRGB(), true);
             onScreenTextOpacity--;
         }
@@ -336,11 +342,11 @@ public class TetrisScreen extends Screen {
         context.text(this.font, Component.literal("Tetris by Nukebob"), leftX, bottomY + 4, 0xFFAAAAAA, true);
 
         //draw play button if not active
-        playButton.visible = !active;
+        playButton.setVisible(!active);
         if (!active) {
             Color black = new Color(CommonColors.BLACK);
-            context.fill(leftX - 1, topY - 1, leftX - 1 + WIDTH + 2, topY -1 + HEIGHT + 2, new Color(black.getRed(), black.getGreen(), black.getBlue(), 0.75f).getRGB());
-            super.extractRenderState(context, mouseX, mouseY, delta);
+            context.fill(leftX - 1, topY - 1, leftX - 1 + WIDTH + 2, topY - 1 + HEIGHT + 2, new Color(black.getRed(), black.getGreen(), black.getBlue(), 0.75f).getRGB());
+            super.extractRenderState(context);
             if (currentMino != null) {
                 Component finalScoreText = Component.translatable("minigame.tetris.score").append(": " + score).withColor(CommonColors.SOFT_YELLOW);
                 context.text(this.font, finalScoreText, this.width / 2 - (finalScoreText.getString().length() * 3),

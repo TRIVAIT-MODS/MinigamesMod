@@ -1,7 +1,7 @@
 package org.trivait.minigamesmod.minigame.dino;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector4d;
@@ -17,7 +17,7 @@ public class Pterodactyl extends GameObject {
 
     @Override
     public void render(GuiGraphicsExtractor ctx, float delta) {
-        ctx.blit(RenderPipelines.GUI_TEXTURED, texture, (int) x, y - height, frame ? 0 : width, 0, width, height, (int) (184/2), height);
+        ctx.blit(GuiPipeline.TEXTURED, texture, (int) x, y - height, frame ? 0 : width, 0, width, height, (int) (184/2), height);
     }
 
     @Override

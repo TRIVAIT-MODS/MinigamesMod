@@ -3,10 +3,10 @@ package org.trivait.minigamesmod.minigame.minesweeper.screen.widget;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.trivait.minigamesmod.minigame.minesweeper.game.GameMode;
 import org.trivait.minigamesmod.minigame.minesweeper.leaderboard.BoardCategory;
 import org.trivait.minigamesmod.minigame.minesweeper.leaderboard.LeaderboardCache;
@@ -41,8 +41,7 @@ public class LeaderboardWidget extends AbstractWidget {
     private float scrollTarget = 0f;
     private static final boolean SMOOTH = FabricLoader.getInstance().isModLoaded("smoothscroll");
 
-    public LeaderboardWidget(int x, int y, int width, int height,
-                             LeaderboardCache cache, GameMode gameMode, BoardCategory category) {
+    public LeaderboardWidget(int x, int y, int width, int height, LeaderboardCache cache, GameMode gameMode, BoardCategory category) {
         super(x, y, width, height, Component.empty());
         this.cache = cache;
         this.gameMode = gameMode;
@@ -55,7 +54,9 @@ public class LeaderboardWidget extends AbstractWidget {
     public BoardCategory getCategory() { return category; }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor ctx) {
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         int x = getX(), y = getY(), w = width, h = height;
         var mc = Minecraft.getInstance();
 
@@ -116,10 +117,8 @@ public class LeaderboardWidget extends AbstractWidget {
             int rank = i + baseRow + 1;
             LeaderboardEntry entry = entries.get(i + baseRow);
 
-            boolean hovered = mouseX >= x + 1 && mouseX < x + 1 + rowW
-                           && mouseY >= rowY  && mouseY < rowY + ROW_H;
-            ctx.fill(x + 1, rowY, x + 1 + rowW, rowY + ROW_H,
-                    hovered ? ROW_HOVER : (rank % 2 == 0 ? ROW_EVEN : ROW_ODD));
+            boolean hovered = mouseX >= x + 1 && mouseX < x + 1 + rowW && mouseY >= rowY && mouseY < rowY + ROW_H;
+            ctx.fill(x + 1, rowY, x + 1 + rowW, rowY + ROW_H, hovered ? ROW_HOVER : (rank % 2 == 0 ? ROW_EVEN : ROW_ODD));
 
             int placeColor = placeColor(rank);
             boolean top3 = rank <= 3;
@@ -128,9 +127,7 @@ public class LeaderboardWidget extends AbstractWidget {
             ctx.text(mc.font, rankText, x + PAD_X, rowY + 2, placeColor, false);
 
             MutableComponent nameText = Component.literal(entry.name()).withStyle(s -> s.withBold(true));
-            int nameColor = entry.name().equalsIgnoreCase(Minecraft.getInstance().getGameProfile().name())
-                    ? 0xFF0094FF
-                    : (top3 ? placeColor : COLOR_WHITE);
+            int nameColor = entry.name().equalsIgnoreCase(Minecraft.getInstance().getGameProfile().name()) ? 0xFF0094FF : (top3 ? placeColor : COLOR_WHITE);
             ctx.text(mc.font, nameText, x + PAD_X + rankW, rowY + 2, nameColor, false);
 
             String suffix = isTime ? Component.translatable("minigame.minesweeper.second.suffix").getString() : "";

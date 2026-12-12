@@ -1,20 +1,21 @@
 package org.trivait.minigamesmod.minigame.tetris.mino;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.trivait.minigamesmod.api.MinigameRegistry;
@@ -23,7 +24,7 @@ import org.trivait.minigamesmod.minigame.tetris.TetrisScreen;
 import org.trivait.minigamesmod.minigame.tetris.TetrisVisibleConfig;
 import oshi.util.tuples.Pair;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -44,7 +45,6 @@ public abstract class Mino {
     private final Random javaRandom = new Random();
     private final RandomSource random = RandomSource.create();
 
-
     protected Mino() {
         switch (this) {
             case MinoO ignored -> type = "o";
@@ -59,8 +59,6 @@ public abstract class Mino {
         }
         Pair<Identifier, MutableComponent> randomBlock = MinigameRegistry.getConfig(TetrisVisibleConfig.class).randomBlocks ? getRandomBlockTexture() : getFixedBlockTexture();
         create(randomBlock.getA(), randomBlock.getB());
-        //SpriteContents sprite = getRandomBlockTexture();
-        //create(Identifier.of(sprite.getId().getNamespace().split(":")[0],"textures/" + sprite.getId().getPath() + ".png"), sprite.getWidth(), sprite.getHeight());
     }
 
     protected Pair<Identifier, MutableComponent> getFixedBlockTexture() {
@@ -130,7 +128,7 @@ public abstract class Mino {
         b[2].y = tempB[2].y;
         b[3].x = tempB[3].x;
         b[3].y = tempB[3].y;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(BUTTON_CLICK, 2.0F, vol()));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(BUTTON_CLICK), 2.0F, vol()));
     }
 
     public void getDirection1() {
@@ -282,7 +280,7 @@ public abstract class Mino {
                     }
                 }
                 if (proceed) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(BUTTON_CLICK, 2.0F, vol()));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(BUTTON_CLICK), 2.0F, vol()));
                     for (Block block : b) {
                         block.x -= Block.SIZE;
                     }
@@ -307,7 +305,7 @@ public abstract class Mino {
                     }
                 }
                 if (proceed) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(BUTTON_CLICK, 2.0F, vol()));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(BUTTON_CLICK), 2.0F, vol()));
                     for (Block block : b) {
                         block.x += Block.SIZE;
                     }
@@ -317,18 +315,10 @@ public abstract class Mino {
         }
         if (TetrisScreen.upPressed) {
             switch (direction) {
-                case 1:
-                    getDirection2();
-                    break;
-                case 2:
-                    getDirection3();
-                    break;
-                case 3:
-                    getDirection4();
-                    break;
-                case 4:
-                    getDirection1();
-                    break;
+                case 1 -> getDirection2();
+                case 2 -> getDirection3();
+                case 3 -> getDirection4();
+                case 4 -> getDirection1();
             }
             TetrisScreen.upPressed = false;
         }
@@ -346,7 +336,7 @@ public abstract class Mino {
                     }
                 }
                 if (proceed) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(BUTTON_CLICK, 2.0F, vol()));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(BUTTON_CLICK), 2.0F, vol()));
                     for (Block block : b) {
                         block.y += Block.SIZE;
                     }
@@ -357,7 +347,7 @@ public abstract class Mino {
             TetrisScreen.downPressed = false;
         }
         if (TetrisScreen.spacePressed && TetrisScreen.hardDrop > 0) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.wind_charge.wind_burst")), 1.0F, vol() / 2));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.wind_charge.wind_burst"))), 1.0F, vol() / 2));
             int drop = getDropOffset();
             TetrisScreen.animations.add(new HardDropAnimation(b[0].x, b[0].y, 27, drop, 10));
             b[0].y += drop;
@@ -407,7 +397,7 @@ public abstract class Mino {
         Color color = new Color(1, 1, 1, 0.5f);
         for (Block block : b) {
             switch (TetrisScreen.hardDrop) {
-                case 2:
+                case 2 -> {
                     if (getOutline(block)[0]) {
                         context.horizontalLine(TetrisScreen.leftX + block.x, TetrisScreen.leftX + block.x + Block.SIZE - 1, TetrisScreen.topY + block.y + yOffset, color.getRGB());
                     }
@@ -447,10 +437,8 @@ public abstract class Mino {
                             context.verticalLine(TetrisScreen.leftX + block.x + Block.SIZE - 1, TetrisScreen.topY + block.y + Block.SIZE + yOffset - 1, TetrisScreen.topY + block.y + Block.SIZE + yOffset - 1, color.getRGB());
                         }
                     }
-                    break;
-                case 3:
-                    block.draw(context, yOffset);
-                    break;
+                }
+                case 3 -> block.draw(context, yOffset);
             }
         }
     }

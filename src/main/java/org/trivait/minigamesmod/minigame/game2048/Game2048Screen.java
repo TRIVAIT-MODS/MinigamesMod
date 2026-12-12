@@ -1,24 +1,20 @@
 package org.trivait.minigamesmod.minigame.game2048;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.sun.jna.platform.win32.GL;
 import me.shedaniel.autoconfig.AutoConfig;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import org.trivait.minigamesmod.MinigamesMod;
 import org.trivait.minigamesmod.api.MinigameRegistry;
 import org.trivait.minigamesmod.api.PlayingSoundManager;
 import org.trivait.minigamesmod.gui.widget.ConfigButton;
-import org.trivait.minigamesmod.gui.widget.MinigamesButton;
-import org.trivait.minigamesmod.minigame.tetris.TetrisVisibleConfig;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,6 +44,7 @@ public class Game2048Screen extends Screen {
         float fromX, fromY, toX, toY;
         int value;
         boolean merge;
+
         TileAnim(float fromX, float fromY, float toX, float toY, int value, boolean merge) {
             this.fromX = fromX;
             this.fromY = fromY;
@@ -143,7 +140,7 @@ public class Game2048Screen extends Screen {
             for (int c = 0; c < size; c++)
                 if (grid[r][c] == 0) empty.add(new int[]{r, c});
         if (empty.isEmpty()) return;
-        int[] pos = empty.get((int)(Math.random() * empty.size()));
+        int[] pos = empty.get((int) (Math.random() * empty.size()));
         grid[pos[0]][pos[1]] = Math.random() < 0.9 ? 2 : 4;
     }
 
@@ -302,9 +299,9 @@ public class Game2048Screen extends Screen {
         int ar = (from >> 16) & 0xFF, ag = (from >> 8) & 0xFF, ab = from & 0xFF;
         int br = (to >> 16) & 0xFF, bg = (to >> 8) & 0xFF, bb = to & 0xFF;
         return 0xFF000000 |
-                ((int)(ar + (br - ar) * t) << 16) |
-                ((int)(ag + (bg - ag) * t) << 8) |
-                (int)(ab + (bb - ab) * t);
+                ((int) (ar + (br - ar) * t) << 16) |
+                ((int) (ag + (bg - ag) * t) << 8) |
+                (int) (ab + (bb - ab) * t);
     }
 
     private void fillRoundedRect(GuiGraphicsExtractor context, int x, int y, int w, int h, int r, int color) {
@@ -313,7 +310,7 @@ public class Game2048Screen extends Screen {
         context.fill(x + w - r, y + r, x + w, y + h - r, color);
         for (int i = 0; i < r; i++) {
             for (int j = 0; j < r; j++) {
-                if (Math.sqrt((double)(r - 1 - i) * (r - 1 - i) + (double)(r - 1 - j) * (r - 1 - j)) < r) {
+                if (Math.sqrt((double) (r - 1 - i) * (r - 1 - i) + (double) (r - 1 - j) * (r - 1 - j)) < r) {
                     context.fill(x + i, y + j, x + i + 1, y + j + 1, color);
                     context.fill(x + w - 1 - i, y + j, x + w - i, y + j + 1, color);
                     context.fill(x + i, y + h - 1 - j, x + i + 1, y + h - j, color);
@@ -329,7 +326,7 @@ public class Game2048Screen extends Screen {
         float targetH = cell * 0.42f;
         float scale = targetH / 9f;
         int textW = font.width(label);
-        float scaleW = (float)(cell - 8) / (textW * scale > 0 ? textW : 1);
+        float scaleW = (float) (cell - 8) / (textW * scale > 0 ? textW : 1);
         if (scaleW < 1f) scale *= scaleW;
         var matrices = context.pose();
         matrices.pushMatrix();
@@ -340,16 +337,16 @@ public class Game2048Screen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         int cell = cellSize();
         int bw = boardW();
         int bx = boardX(), by = boardY();
         long now = System.currentTimeMillis();
-        float moveP = Math.min(1f, (float)(now - animStartTime) / ANIM_DURATION);
+        float moveP = Math.min(1f, (float) (now - animStartTime) / ANIM_DURATION);
         float eased = 1f - (1f - moveP) * (1f - moveP);
         boolean animating = moveP < 1f && !animations.isEmpty();
-        float colorT = colorAnimActive ? Math.min(1f, (float)(now - colorAnimStart) / COLOR_ANIM_DURATION) : 1f;
+        float colorT = colorAnimActive ? Math.min(1f, (float) (now - colorAnimStart) / COLOR_ANIM_DURATION) : 1f;
         if (colorAnimActive && colorT >= 1f) colorAnimActive = false;
 
         fillRoundedRect(context, bx, by, bw, bw, BOARD_RADIUS, 0xFFBBADA0);
@@ -384,10 +381,10 @@ public class Game2048Screen extends Screen {
             for (TileAnim anim : animations) {
                 float ax = anim.fromX + (anim.toX - anim.fromX) * eased;
                 float ay = anim.fromY + (anim.toY - anim.fromY) * eased;
-                float sf = anim.merge ? (1f + 0.15f * (float)Math.sin(moveP * Math.PI)) : 1f;
-                int ts = (int)(cell * sf);
+                float sf = anim.merge ? (1f + 0.15f * (float) Math.sin(moveP * Math.PI)) : 1f;
+                int ts = (int) (cell * sf);
                 int col = tileColor(anim.value);
-                drawTile(context, anim.value, (int)(ax - ts / 2f), (int)(ay - ts / 2f), ts, col);
+                drawTile(context, anim.value, (int) (ax - ts / 2f), (int) (ay - ts / 2f), ts, col);
             }
 
         } else {
@@ -409,8 +406,8 @@ public class Game2048Screen extends Screen {
         }
 
         long best = MinigameRegistry.getConfig(Game2048Config.class).bestScore;
-        int sbW = bw/2-4, sbH = 32;
-        int sx = bx + sbW+8, sy = by - sbH - 6;
+        int sbW = bw / 2 - 4, sbH = 32;
+        int sx = bx + sbW + 8, sy = by - sbH - 6;
 
         fillRoundedRect(context, sx, sy, sbW, sbH, 4, 0xFFBBADA0);
         context.centeredText(font, Component.translatable("minigame.2048.score"), sx + sbW / 2, sy + 4, 0xFFEEE4DA);

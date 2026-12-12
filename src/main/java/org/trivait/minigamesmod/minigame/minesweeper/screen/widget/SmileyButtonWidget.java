@@ -1,10 +1,10 @@
 package org.trivait.minigamesmod.minigame.minesweeper.screen.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.MinigamesMod;
@@ -32,7 +32,7 @@ public class SmileyButtonWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         int x = getX(), y = getY(), w = width, h = height;
         boolean hovered = isHovered();
 
@@ -52,7 +52,7 @@ public class SmileyButtonWidget extends AbstractWidget {
         int offset = pressed ? 1 : 0;
         int ix = x + pad + offset, iy = y + pad + offset;
         int iw = Math.max(1, w - pad * 2), ih = Math.max(1, h - pad * 2);
-        context.blit(RenderPipelines.GUI_TEXTURED, tex, ix, iy, 0, 0, iw, ih, iw, ih);
+        context.blit(GuiPipeline.TEXTURED, tex, ix, iy, 0, 0, iw, ih, iw, ih);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package org.trivait.minigamesmod.minigame.tetris;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.MinigamesMod;
 
@@ -25,10 +25,10 @@ public class Animation {
     }
 
     public void draw(GuiGraphicsExtractor context) {
-        context.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "animation/" + animation + "/" + (int) frame + ".png"), x, y, 0, 0, width, height, width, height);
+        context.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "animation/" + animation + "/" + (int) frame + ".png"), x, y, 0, 0, width, height, width, height);
     }
 
     public void draw(GuiGraphicsExtractor context, int x, int y) {
-        context.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "animation/" + animation + "/" + (int) frame + ".png"), x, y, 0, 0, width, height, width, height);
+        context.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath(MinigamesMod.MOD_ID, "animation/" + animation + "/" + (int) frame + ".png"), x, y, 0, 0, width, height, width, height);
     }
 }

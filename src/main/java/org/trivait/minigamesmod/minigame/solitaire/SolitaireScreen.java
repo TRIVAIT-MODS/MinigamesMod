@@ -4,13 +4,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -111,7 +112,7 @@ public final class SolitaireScreen extends Screen {
         recycleAnimActive = false;
         autoMoveActive = false;
         setupDeal();
-        playSound(SoundEvents.WOOL_PLACE, 1.2f);
+        playSound(SoundEvents.WOOL.placeSound().get(), 1.2f);
     }
 
     private void setupDeal() {
@@ -233,6 +234,9 @@ public final class SolitaireScreen extends Screen {
     private void playSound(SoundEvent event, float pitch) {
         PlayingSoundManager.playSound(event, pitch, volume());
     }
+    private void playSound(Holder<SoundEvent> event, float pitch) {
+        PlayingSoundManager.playSound(event, pitch, volume());
+    }
 
     private void startAutoMove(SolitaireGame.Card card, int fromX, int fromY, int toX, int toY, boolean fromWaste, int foundationSlot) {
         autoMoveActive = true;
@@ -265,7 +269,7 @@ public final class SolitaireScreen extends Screen {
                     int target = game.findFoundationFor(topCard);
                     if (target != -1 && game.moveWasteToFoundation(target)) {
                         startAutoMove(topCard, wasteX(), topY(), foundationX(target), topY(), true, target);
-                        playSound(SoundEvents.WOOL_PLACE, 1.1f);
+                        playSound(SoundEvents.WOOL.placeSound().get(), 1.1f);
                         clearSelection();
                         checkWon();
                         return true;
@@ -281,7 +285,7 @@ public final class SolitaireScreen extends Screen {
                     int cy = cardY(column, pile.size() - 1);
                     if (target != -1 && game.moveTableauToFoundation(column, target)) {
                         startAutoMove(topCard, columnX(column), cy, foundationX(target), topY(), false, target);
-                        playSound(SoundEvents.WOOL_PLACE, 1.1f);
+                        playSound(SoundEvents.WOOL.placeSound().get(), 1.1f);
                         clearSelection();
                         checkWon();
                         return true;
@@ -307,7 +311,7 @@ public final class SolitaireScreen extends Screen {
                 drawAnimActive = true;
                 drawStartTime = now;
                 drawAnimCard = game.waste.get(game.waste.size() - 1);
-                playSound(SoundEvents.WOOL_PLACE, 1.3f);
+                playSound(SoundEvents.WOOL.placeSound().get(), 1.3f);
             }
             clearSelection();
             return true;
@@ -326,7 +330,7 @@ public final class SolitaireScreen extends Screen {
                     int target = game.findFoundationFor(topCard);
                     if (target != -1 && game.moveWasteToFoundation(target)) {
                         startAutoMove(topCard, wasteX(), topY(), foundationX(target), topY(), true, target);
-                        playSound(SoundEvents.WOOL_PLACE, 1.1f);
+                        playSound(SoundEvents.WOOL.placeSound().get(), 1.1f);
                         clearSelection();
                         checkWon();
                         return true;
@@ -380,7 +384,7 @@ public final class SolitaireScreen extends Screen {
                         int cy = cardY(column, index);
                         if (target != -1 && game.moveTableauToFoundation(column, target)) {
                             startAutoMove(card, columnX(column), cy, foundationX(target), topY(), false, target);
-                            playSound(SoundEvents.WOOL_PLACE, 1.1f);
+                            playSound(SoundEvents.WOOL.placeSound().get(), 1.1f);
                             clearSelection();
                             checkWon();
                             return true;
@@ -404,7 +408,7 @@ public final class SolitaireScreen extends Screen {
                 : selectedFoundation >= 0 ? game.moveFoundationToTableau(selectedFoundation, target)
                 : selectedColumn >= 0 ? game.moveTableauToTableau(selectedColumn, selectedIndex, target) : false;
         if (moved) {
-            playSound(SoundEvents.WOOL_PLACE, 1.1f);
+            playSound(SoundEvents.WOOL.placeSound().get(), 1.1f);
             checkWon();
         } else if (dragging) {
             playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 1.0f);
@@ -416,7 +420,7 @@ public final class SolitaireScreen extends Screen {
         boolean moved = selectedWaste ? game.moveWasteToFoundation(target)
                 : selectedColumn >= 0 ? game.moveTableauToFoundation(selectedColumn, target) : false;
         if (moved) {
-            playSound(SoundEvents.WOOL_PLACE, 1.1f);
+            playSound(SoundEvents.WOOL.placeSound().get(), 1.1f);
             checkWon();
         } else if (dragging) {
             playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 1.0f);
@@ -507,8 +511,8 @@ public final class SolitaireScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         layout();
         long now = System.currentTimeMillis();
 
@@ -531,7 +535,7 @@ public final class SolitaireScreen extends Screen {
             dealing = false;
         }
 
-        context.blit(RenderPipelines.GUI_TEXTURED, SolitaireTextures.GUI_TEXTURE, boardLeft, boardTop, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, BOARD_WIDTH, BOARD_HEIGHT);
+        context.blit(GuiPipeline.TEXTURED, SolitaireTextures.GUI_TEXTURE, boardLeft, boardTop, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, BOARD_WIDTH, BOARD_HEIGHT);
 
         slot(context, stockX(), topY());
         if (!game.stock.isEmpty() || recycleAnimActive) {
@@ -614,7 +618,7 @@ public final class SolitaireScreen extends Screen {
                     int y = lerp(topY(), cardY(step.column, step.index), t);
                     if (!step.soundPlayed) {
                         step.soundPlayed = true;
-                        playSound(SoundEvents.WOOL_PLACE, 0.9f + step.index * 0.05f);
+                        playSound(SoundEvents.WOOL.placeSound().get(), 0.9f + step.index * 0.05f);
                     }
                     texture(context, SolitaireTextures.CLOSED_CARD, x, y);
                 }
@@ -689,7 +693,7 @@ public final class SolitaireScreen extends Screen {
     }
 
     private void texture(GuiGraphicsExtractor context, Identifier texture, int x, int y) {
-        context.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, CARD_WIDTH, CARD_HEIGHT, CARD_WIDTH, CARD_HEIGHT);
+        context.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, CARD_WIDTH, CARD_HEIGHT, CARD_WIDTH, CARD_HEIGHT);
     }
 
     @Override

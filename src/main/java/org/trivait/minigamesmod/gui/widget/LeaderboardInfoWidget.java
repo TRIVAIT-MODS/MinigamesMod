@@ -2,10 +2,9 @@ package org.trivait.minigamesmod.gui.widget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.trivait.minigamesmod.leaderboard.Leaderboard;
@@ -19,7 +18,7 @@ public class LeaderboardInfoWidget extends AbstractWidget {
     private static final int SIZE = 20;
     private static final Identifier TEX_SCORE = Identifier.withDefaultNamespace("textures/gui/sprites/icon/info.png");
 
-    private Leaderboard leaderboard;
+    private final Leaderboard leaderboard;
 
     public LeaderboardInfoWidget(int x, int y, Leaderboard leaderboard) {
         super(x, y, SIZE, SIZE, Component.empty());
@@ -27,8 +26,11 @@ public class LeaderboardInfoWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        context.blit(RenderPipelines.GUI_TEXTURED, TEX_SCORE, getX(), getY(), 0, 0, SIZE, SIZE, SIZE, SIZE);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
+        context.blit(GuiPipeline.TEXTURED, TEX_SCORE, getX(), getY(), 0, 0, SIZE, SIZE, SIZE, SIZE);
 
         if (isMouseOver(mouseX, mouseY)) {
             List<Component> tooltip = buildTooltip();
@@ -45,7 +47,7 @@ public class LeaderboardInfoWidget extends AbstractWidget {
         if (SheetsApi.isVersionMismatch()) {
             lines.add(Component.translatable("minigame.minesweeper.leaderboard.version.update_mod").withStyle(s -> s.withColor(0xFF5555)));
         }
-        if (leaderboard.getConditions()!=null) {
+        if (leaderboard.getConditions() != null) {
             lines.add(Component.translatable("minigame.leaderboard.conditions").withStyle(style -> style.withBold(true)));
             lines.addAll(leaderboard.getConditions());
         }
@@ -54,5 +56,6 @@ public class LeaderboardInfoWidget extends AbstractWidget {
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput builder) {}
+    protected void updateWidgetNarration(NarrationElementOutput builder) {
+    }
 }
